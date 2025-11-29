@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conference Management System</title>
+  <style>
+    :root{
+      --bg-1: #ff9a9e;
+      --bg-2: #fad0c4;
+      --bg-3: #a18cd1;
+      --bg-4: #fbc2eb;
+      --card: #ffffff;
+      --muted: #505a66;
+      --text: #0f1724;
+      --accent: #4843f6;      /* vivid blue-purple */
+      --accent-2: #12c2e9;    /* aqua */
+      --success: #16a34a;
+      --danger: #ef4444;
+      --radius: 12px;
+      --shadow-lg: 0 12px 30px rgba(16,24,40,0.08);
+      --shadow-sm: 0 6px 14px rgba(16,24,40,0.05);
+      --max-width: 1200px;
+    }
+
+    * { box-sizing: border-box; }
+    html,body { height:100%; }
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      /* colorful, energetic background */
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255,154,158,0.18) 0%, transparent 20%),
+        radial-gradient(circle at 90% 20%, rgba(171,194,255,0.14) 0%, transparent 18%),
+        linear-gradient(120deg, var(--bg-3) 0%, var(--bg-4) 30%, var(--bg-1) 60%, var(--bg-2) 100%);
+      color: var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      justify-content:center;
+      padding:28px;
+    }
+
+    .site {
+      width:100%;
+      max-width: var(--max-width);
+      display:block;
+    }
+
+    /* top navbar */
+    .navbar {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:14px 18px;
+      border-radius:var(--radius);
+      box-shadow:var(--shadow-lg);
+      margin-bottom:20px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.9), rgba(255,255,255,0.82));
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .brand { display:flex; gap:12px; align-items:center; }
+    .logo {
+      width:52px; height:52px; border-radius:12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:white; display:inline-grid; place-items:center; font-weight:800; font-size:18px;
+      box-shadow: 0 10px 30px rgba(72,67,246,0.18);
+    }
+
+    .site-title { font-weight:800; font-size:18px; margin:0; color:#071032; }
+    .site-sub { margin:0; font-size:13px; color:var(--muted); }
+
+    .nav-actions { display:flex; gap:8px; align-items:center; }
+
+    .btn {
+      padding:8px 12px; border-radius:10px; border:0; cursor:pointer; font-weight:700; font-size:14px;
+      transition: transform .12s ease, box-shadow .12s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color:white; }
+    .btn-outline { background: rgba(255,255,255,0.75); border:1px solid rgba(15,23,42,0.04); color:var(--text); }
+    .btn-danger { background:var(--danger); color:white; }
+
+    .center { display:grid; grid-template-columns: 1fr 380px; gap:18px; margin-bottom:18px; }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.95));
+      border-radius: 14px; padding: 20px; box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+
+    .login h2 { margin:0 0 6px; font-size:20px; color:#081028; }
+    .muted { color:var(--muted); font-size:13px; }
+    .form-group { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+    input[type="text"], input[type="password"], input[type="email"], input[type="datetime-local"], select {
+      padding:10px 12px; border-radius:10px; border:1px solid rgba(15,23,42,0.06); font-size:14px;
+      background: rgba(255,255,255,0.98); outline:none; transition: box-shadow .12s, border-color .12s;
+    }
+    input:focus { box-shadow: 0 8px 28px rgba(72,67,246,0.08); border-color: rgba(72,67,246,0.36); }
+
+    .login-actions { display:flex; gap:12px; align-items:center; margin-top:6px; }
+    .login-meta { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:8px; }
+
+    .info { padding:18px; border-radius:12px; background: linear-gradient(180deg, rgba(250,250,255,0.85), rgba(255,255,255,0.9)); border:1px solid rgba(255,255,255,0.6); }
+    .info h3 { margin:0 0 8px; color:#071032; }
+    .pill { display:inline-block; padding:6px 8px; border-radius:8px; background:rgba(72,67,246,0.06); color:var(--accent); font-weight:800; font-size:13px; margin-right:8px; }
+
+    .container { display:none; }
+    .container.active { display:block; }
+
+    .dashboard-grid { display:grid; grid-template-columns: 1fr 380px; gap:18px; }
+
+    .button-grid { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+
+    .feature-btn {
+      background: linear-gradient(90deg, var(--accent), #7b61ff); color:white; padding:10px 14px; border-radius:12px;
+      border:0; font-weight:800; cursor:pointer; box-shadow: 0 12px 30px rgba(72,67,246,0.12);
+    }
+    .feature-btn:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(72,67,246,0.16); }
+
+    .section-panel { display:none; margin-top:12px; padding:14px; border-radius:12px; background: linear-gradient(180deg,#ffffff,#fbfdff); border:1px solid rgba(15,23,42,0.03); }
+    .section-panel.active { display:block; }
+
+    table { width:100%; border-collapse:collapse; background: white; border-radius:10px; overflow:hidden; box-shadow:var(--shadow-sm); }
+    thead th { background: linear-gradient(90deg, rgba(250,250,255,0.9), rgba(245,245,255,0.9)); padding:12px; text-align:left; font-weight:800; color:var(--muted); font-size:13px; }
+    tbody td { padding:12px; border-top: 1px solid rgba(15,23,42,0.03); color:var(--text); font-size:14px; }
+    tbody tr:hover { background: linear-gradient(90deg, rgba(250,250,255,0.6), rgba(245,245,255,0.6)); }
+
+    .note { font-size:13px; color:var(--muted); margin-top:8px; }
+    .success { color:var(--success); font-weight:700; }
+    .danger { color:var(--danger); font-weight:700; }
+
+    @media (max-width: 980px) {
+      .center { grid-template-columns: 1fr; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .info { order: 2; }
+    }
+
+    .inline { display:flex; gap:10px; align-items:center; }
+    .inline input { flex:1; }
+
+    .fade { transition: opacity .18s ease, transform .18s ease; }
+
+    .attendance-status { padding:6px 10px; border-radius:10px; font-weight:800; font-size:13px; display:inline-block; }
+    .att-present { background:linear-gradient(90deg,#ecfdf3,#bbf7d0); color:var(--success); }
+    .att-absent { background:linear-gradient(90deg,#fff1f2,#fecaca); color:var(--danger); }
+    .att-none { background:linear-gradient(90deg,#f3f4f6,#eef2ff); color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="site">
+
+    <!-- NAVBAR (hidden until login) -->
+    <div class="navbar" id="navbar" style="display:none;">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">CM</div>
+        <div>
+          <div class="site-title">Conference Manager</div>
+          <div class="site-sub" id="roleTitle">—</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <div id="userLabel" class="muted">—</div>
+        <button class="btn btn-outline" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="center">
+      <div class="card login" aria-labelledby="loginTitle">
+        <h2 id="loginTitle">Login</h2>
+        <p class="muted">Sign in to access your Admin or Participant portal.</p>
+
+        <div class="form-group">
+          <label class="muted" for="username">Username</label>
+          <input type="text" id="username" placeholder="Enter username or email" aria-label="Username">
+        </div>
+
+        <div class="form-group">
+          <label class="muted" for="password">Password</label>
+          <div style="display:flex; gap:8px;">
+            <input type="password" id="password" placeholder="Enter password" aria-label="Password">
+            <button class="btn btn-outline" id="togglePwd" type="button" style="padding:8px 10px;">Show</button>
+          </div>
+        </div>
+
+        <!-- CAPTCHA -->
+        <div class="form-group" aria-live="polite">
+          <label class="muted">Enter CAPTCHA</label>
+
+          <div style="display:flex; gap:10px; align-items:center;">
+            <div id="captchaBox" 
+                 style="padding:10px 14px; font-weight:800; background:white; border-radius:10px; 
+                        letter-spacing:3px; border:1px solid rgba(15,23,42,0.1); box-shadow:var(--shadow-sm);">
+              ABC12
+            </div>
+            <button class="btn btn-outline" type="button" id="refreshCaptchaBtn" title="Refresh CAPTCHA">↻</button>
+          </div>
+
+          <input type="text" id="captchaInput" placeholder="Enter the text above" aria-label="Captcha input">
+          <div class="note" style="margin-top:6px;">If CAPTCHA is unclear, click the refresh button.</div>
+        </div>
+
+        <div class="login-actions">
+          <button class="btn btn-primary" onclick="checkLogin()">Login</button>
+          <button class="btn btn-outline" onclick="alert('Registration placeholder — integrate backend')">Register</button>
+        </div>
+
+        <div class="login-meta">
+          <div class="muted">Use provided credentials for testing.</div>
+        </div>
+      </div>
+
+      <aside class="info card">
+        <h3 style="margin-top:0">Portal Overview</h3>
+        <p class="muted">Two portals are available:</p>
+        <p><span class="pill">Admin</span> Manage sessions, handle paper submissions, assign reviewers and mark attendance.</p>
+        <p style="margin-top:8px;"><span class="pill">Participant</span> Submit papers and view attendance percentage and schedule.</p>
+      </aside>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="container card" id="admin">
+      <h2>Admin Dashboard</h2>
+      <div class="dashboard-grid">
+        <div>
+          <div class="button-grid">
+            <button class="feature-btn" onclick="togglePanel('sessionPanel')">Manage Sessions</button>
+            <button class="feature-btn" onclick="togglePanel('paperPanel')">Paper Submissions</button>
+            <button class="feature-btn" onclick="togglePanel('attendanceAdminPanel')">Attendance</button>
+          </div>
+
+          <div id="sessionPanel" class="section-panel">
+            <h3>Manage Sessions</h3>
+            <div class="inline" style="margin-bottom:10px">
+              <input type="text" id="sessionTitle" placeholder="Session Title">
+              <input type="datetime-local" id="sessionTime">
+              <button class="btn btn-primary" onclick="addSession()">Add Session</button>
+            </div>
+            <div style="max-height:260px; overflow:auto;">
+              <table id="sessionTable" aria-label="Sessions">
+                <thead><tr><th>Session Title</th><th>Date & Time</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="paperPanel" class="section-panel">
+            <h3>Handle Paper Submissions</h3>
+            <div class="form-group">
+              <label class="muted">Upload a paper</label>
+              <input type="text" placeholder="Paper Title">
+              <input type="file">
+              <div style="margin-top:10px">
+                <button class="btn btn-primary">Upload Paper</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="attendanceAdminPanel" class="section-panel">
+            <h3>Attendance — Mark Present / Absent</h3>
+
+            <!-- Participants management -->
+            <div style="margin-bottom:10px">
+              <strong>Participants</strong>
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <input type="text" id="newParticipantName" placeholder="Full name">
+                <input type="text" id="newParticipantUsername" placeholder="username (login)">
+                <button class="btn btn-primary" onclick="addParticipant()">Add</button>
+              </div>
+              <div style="margin-top:8px">
+                <table id="participantsTable">
+                  <thead><tr><th>Name</th><th>Username</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <hr style="margin:12px 0">
+
+            <!-- Select session and mark attendance -->
+            <div style="margin-bottom:10px">
+              <label class="muted">Select session</label>
+              <select id="attendanceSessionSelect" onchange="renderAttendanceForSession()"></select>
+            </div>
+
+            <div id="attendanceList" style="max-height:260px; overflow:auto; border-radius:8px; padding:8px; border:1px solid rgba(15,23,42,0.03);"></div>
+
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button class="btn btn-primary" onclick="saveAttendance()">Save Attendance</button>
+              <button class="btn btn-outline" onclick="clearAttendanceForSession()">Clear Selection</button>
+            </div>
+            <p class="note">Mark present or absent for each participant and save.</p>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card">
+            <h3>Overview</h3>
+            <p class="muted">At-a-glance metrics</p>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <div style="flex:1; padding:12px; background:linear-gradient(90deg, rgba(255,255,255,0.9), rgba(250,255,255,0.9)); border-radius:10px;">
+                <div class="muted">Sessions</div>
+                <div id="adminSessionsCount" style="font-weight:800; font-size:18px;">0</div>
+              </div>
+              <div style="flex:1; padding:12px; background:linear-gradient(90deg, rgba(255,255,255,0.9), rgba(250,255,255,0.9)); border-radius:10px;">
+                <div class="muted">Participants</div>
+                <div id="adminParticipantsCount" style="font-weight:800; font-size:18px;">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px;">
+            <h3>Profile</h3>
+            <p id="adminName" class="muted">Admin</p>
+            <p id="adminRole" class="muted">Administrator</p>
+            <div style="margin-top:10px;">
+              <button class="btn btn-outline" onclick="alert('Edit profile placeholder')">Edit Profile</button>
+              <button class="btn btn-danger" style="margin-left:8px;" onclick="logout()">Logout</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- USER -->
+    <div class="container card" id="user">
+      <h2>Participant Dashboard</h2>
+      <div class="dashboard-grid">
+        <div>
+          <div class="button-grid">
+            <button class="feature-btn" onclick="togglePanel('schedulePanel')">View Schedule</button>
+            <button class="feature-btn" onclick="togglePanel('attendancePanel')">Attendance</button>
+            <button class="feature-btn" onclick="togglePanel('userPaperPanel')">Submit Paper</button>
+          </div>
+
+          <div id="schedulePanel" class="section-panel">
+            <h3>Conference Schedule</h3>
+            <div style="max-height:260px; overflow:auto;">
+              <table id="userScheduleTable" aria-label="Schedule">
+                <thead><tr><th>Session Title</th><th>Date & Time</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="attendancePanel" class="section-panel">
+            <h3>Your Attendance</h3>
+            <p class="muted">Attendance percentage and history</p>
+            <div style="margin-top:8px">
+              <div><strong>Attendance:</strong> <span id="attendancePercent" class="muted">0%</span></div>
+              <div style="margin-top:10px; max-height:200px; overflow:auto;">
+                <table id="attendanceHistoryTable">
+                  <thead><tr><th>Session</th><th>Date</th><th>Status</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="userPaperPanel" class="section-panel">
+            <h3>Submit Paper</h3>
+            <div class="form-group">
+              <label class="muted">Paper Title</label>
+              <input type="text" id="userPaperTitle" placeholder="Enter title">
+              <label class="muted">Choose file</label>
+              <input type="file" id="userPaperFile">
+            </div>
+            <button class="btn btn-primary" onclick="submitUserPaper()">Submit Paper</button>
+            <p class="note" id="userPaperStatus">Paper Status: <span class="muted">No submissions</span></p>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card">
+            <h3>Overview</h3>
+            <p class="muted">Quick actions</p>
+            <div style="margin-top:10px;">
+              <button class="btn btn-outline" onclick="openProfile()">Profile</button>
+              <button class="btn btn-danger" style="margin-left:8px;" onclick="logout()">Logout</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px;">
+            <h3>Your Info</h3>
+            <p id="userName" class="muted">Participant</p>
+            <p id="userRole" class="muted">Participant</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /******************************************************************
+     * State and data structures (client-side)
+     *
+     * sessions: [{ id, title, time }]
+     * participants: [{ id, name, username }]
+     * attendanceRecords: { [sessionId]: { [participantId]: 'present'|'absent' } }
+     ******************************************************************/
+    let sessions = [];
+    let participants = [];
+    let attendanceRecords = {}; // maps sessionId -> { participantId: 'present'|'absent' }
+
+    // demo/test credentials (unchanged)
+    const TEST_ADMIN = { username: 'admin', password: '1234', display: 'Admin' };
+    const TEST_USER = { username: 'user', password: '5678', display: 'Participant' };
+
+    let currentUser = null; // { username, role: 'admin'|'participant', display }
+
+    // UI refs
+    const navbar = document.getElementById('navbar');
+    const userLabel = document.getElementById('userLabel');
+
+    // password toggle
+    document.getElementById('togglePwd').addEventListener('click', () => {
+      const pwd = document.getElementById('password');
+      const btn = document.getElementById('togglePwd');
+      if (pwd.type === 'password') { pwd.type = 'text'; btn.textContent = 'Hide'; }
+      else { pwd.type = 'password'; btn.textContent = 'Show'; }
+    });
+
+    // CAPTCHA generator and handlers
+    let currentCaptcha = "";
+
+    function generateCaptcha(length = 5) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // omit confusing chars
+      let result = "";
+      for (let i = 0; i < length; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      currentCaptcha = result;
+      const box = document.getElementById('captchaBox');
+      if (box) box.textContent = result;
+      // clear input to avoid accidental reuse
+      const input = document.getElementById('captchaInput');
+      if (input) input.value = '';
+    }
+
+    function refreshCaptcha() {
+      generateCaptcha();
+    }
+
+    // wire refresh button
+    document.getElementById('refreshCaptchaBtn').addEventListener('click', refreshCaptcha);
+
+    // Initialize captcha on page load
+    generateCaptcha();
+
+    // LOGIN handling
+    function checkLogin() {
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+
+      // CAPTCHA verification
+      const capInput = document.getElementById("captchaInput").value.trim();
+      if (!capInput) {
+        showToast("Please enter the CAPTCHA.");
+        return;
+      }
+      if (capInput.toUpperCase() !== currentCaptcha) {
+        showToast("CAPTCHA incorrect — try again.");
+        refreshCaptcha();
+        return;
+      }
+
+      if (user === TEST_ADMIN.username && pass === TEST_ADMIN.password) {
+        currentUser = { username: TEST_ADMIN.username, role: 'admin', display: TEST_ADMIN.display };
+        afterLogin();
+        showPage('admin', 'Administrator', TEST_ADMIN.display);
+      } else if (user === TEST_USER.username && pass === TEST_USER.password) {
+        ensureParticipantExists({ name: 'Participant User', username: TEST_USER.username });
+        currentUser = { username: TEST_USER.username, role: 'participant', display: TEST_USER.display };
+        afterLogin();
+        showPage('user', 'Participant', TEST_USER.display);
+      } else {
+        showToast('Invalid credentials — please try again.');
+        // regenerate captcha on failed credential attempt to make it slightly stronger
+        refreshCaptcha();
+      }
+    }
+
+    function afterLogin(){
+      navbar.style.display = 'flex';
+      userLabel.textContent = currentUser.display || currentUser.username;
+      renderSessionsTable();
+      renderParticipantsTable();
+      populateAttendanceSessionSelect();
+      renderUserSchedule();
+      if (currentUser.role === 'participant') renderAttendanceForParticipant();
+    }
+
+    function showPage(pageId, roleTitle, displayName) {
+      document.querySelectorAll('.center')[0].style.display = 'none';
+      document.getElementById("roleTitle").innerText = roleTitle || '';
+      userLabel.innerText = displayName || '';
+      document.querySelectorAll(".container").forEach(div => div.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+
+      if (pageId === 'admin') {
+        document.getElementById('adminName').textContent = displayName || 'Admin';
+        document.getElementById('adminRole').textContent = roleTitle || 'Administrator';
+      } else {
+        document.getElementById('userName').textContent = displayName || 'Participant';
+        document.getElementById('userRole').textContent = roleTitle || 'Participant';
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      document.querySelectorAll('.center')[0].style.display = '';
+      document.getElementById("navbar").style.display = "none";
+      document.querySelectorAll(".container").forEach(div => div.classList.remove("active"));
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+      document.getElementById("captchaInput").value = "";
+      refreshCaptcha();
+      showToast("You have been logged out");
+    }
+
+    // SESSIONS
+    function addSession() {
+      if (!currentUser || currentUser.role !== 'admin') { showToast('Only admin can add sessions'); return; }
+      const title = document.getElementById('sessionTitle').value.trim();
+      const time = document.getElementById('sessionTime').value;
+      if (!title || !time) { showToast('Please fill all fields'); return; }
+      const id = Date.now();
+      sessions.unshift({ id, title, time });
+      document.getElementById('sessionTitle').value = '';
+      document.getElementById('sessionTime').value = '';
+      renderSessionsTable();
+      populateAttendanceSessionSelect();
+      renderUserSchedule();
+      showToast('Session added');
+    }
+
+    function renderSessionsTable() {
+      const tbody = document.querySelector('#sessionTable tbody');
+      tbody.innerHTML = '';
+      if (!sessions.length) {
+        tbody.innerHTML = `<tr><td colspan="2" class="muted">No sessions yet</td></tr>`;
+      } else {
+        sessions.forEach(s => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${escapeHtml(s.title)}</td><td>${formatDateTime(s.time)}</td>`;
+          tbody.appendChild(tr);
+        });
+      }
+      document.getElementById('adminSessionsCount').textContent = sessions.length;
+    }
+
+    function formatDateTime(val) {
+      try {
+        const d = new Date(val);
+        if (isNaN(d)) return val;
+        return d.toLocaleString();
+      } catch (e) { return val; }
+    }
+
+    // PARTICIPANTS
+    function addParticipant() {
+      if (!currentUser || currentUser.role !== 'admin') { showToast('Only admin can add participants'); return; }
+      const name = document.getElementById('newParticipantName').value.trim();
+      const username = document.getElementById('newParticipantUsername').value.trim();
+      if (!name || !username) { showToast('Provide name and username'); return; }
+      if (participants.some(p => p.username === username)) { showToast('Username already exists'); return; }
+      const id = Date.now();
+      participants.push({ id, name, username });
+      document.getElementById('newParticipantName').value = '';
+      document.getElementById('newParticipantUsername').value = '';
+      renderParticipantsTable();
+      populateAttendanceSessionSelect();
+      showToast('Participant added');
+    }
+
+    function ensureParticipantExists(p) {
+      if (!participants.some(x => x.username === p.username)) {
+        participants.push({ id: Date.now() + Math.floor(Math.random()*1000), name: p.name, username: p.username });
+      }
+      renderParticipantsTable();
+    }
+
+    function renderParticipantsTable(){
+      const tbody = document.querySelector('#participantsTable tbody');
+      tbody.innerHTML = '';
+      if (!participants.length) {
+        tbody.innerHTML = `<tr><td colspan="2" class="muted">No participants</td></tr>`;
+      } else {
+        participants.forEach(pt => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${escapeHtml(pt.name)}</td><td>${escapeHtml(pt.username)}</td>`;
+          tbody.appendChild(tr);
+        });
+      }
+      document.getElementById('adminParticipantsCount').textContent = participants.length;
+    }
+
+    // ATTENDANCE
+    function populateAttendanceSessionSelect(){
+      const sel = document.getElementById('attendanceSessionSelect');
+      sel.innerHTML = '<option value="">Select session</option>';
+      sessions.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.title + ' — ' + formatDateTime(s.time);
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderAttendanceForSession(){
+      const sel = document.getElementById('attendanceSessionSelect');
+      const sessionId = sel.value;
+      const container = document.getElementById('attendanceList');
+      container.innerHTML = '';
+      if (!sessionId) {
+        container.innerHTML = '<div class="muted">Select a session to mark attendance</div>';
+        return;
+      }
+      if (!attendanceRecords[sessionId]) attendanceRecords[sessionId] = {};
+
+      if (!participants.length) {
+        container.innerHTML = '<div class="muted">No participants to mark</div>';
+        return;
+      }
+
+      participants.forEach(pt => {
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.alignItems = 'center';
+        row.style.justifyContent = 'space-between';
+        row.style.padding = '8px';
+        row.style.borderBottom = '1px solid rgba(15,23,42,0.03)';
+
+        const left = document.createElement('div');
+        left.innerHTML = `<strong>${escapeHtml(pt.name)}</strong><div class="muted">${escapeHtml(pt.username)}</div>`;
+
+        const right = document.createElement('div');
+        right.style.display = 'flex';
+        right.style.gap = '8px';
+        right.style.alignItems = 'center';
+
+        const select = document.createElement('select');
+        select.style.padding = '6px 8px';
+        select.style.borderRadius = '8px';
+        const current = attendanceRecords[sessionId][pt.id] || '';
+        select.innerHTML = `<option value="">Not marked</option><option value="present">Present</option><option value="absent">Absent</option>`;
+        select.value = current;
+        select.dataset.participantId = pt.id;
+
+        right.appendChild(select);
+        row.appendChild(left);
+        row.appendChild(right);
+        container.appendChild(row);
+      });
+    }
+
+    function saveAttendance(){
+      const sessionId = document.getElementById('attendanceSessionSelect').value;
+      if (!sessionId) { showToast('Select a session first'); return; }
+      if (!attendanceRecords[sessionId]) attendanceRecords[sessionId] = {};
+      const selects = document.querySelectorAll('#attendanceList select');
+      selects.forEach(sel => {
+        const pid = sel.dataset.participantId;
+        const val = sel.value;
+        if (val === 'present' || val === 'absent') attendanceRecords[sessionId][pid] = val;
+        else delete attendanceRecords[sessionId][pid];
+      });
+      showToast('Attendance saved');
+      if (currentUser && currentUser.role === 'participant') renderAttendanceForParticipant();
+    }
+
+    function clearAttendanceForSession(){
+      const sessionId = document.getElementById('attendanceSessionSelect').value;
+      if (!sessionId) { showToast('Select a session first'); return; }
+      delete attendanceRecords[sessionId];
+      renderAttendanceForSession();
+      showToast('Attendance cleared for session');
+      if (currentUser && currentUser.role === 'participant') renderAttendanceForParticipant();
+    }
+
+    // PARTICIPANT view
+    function renderAttendanceForParticipant(){
+      if (!currentUser || currentUser.role !== 'participant') return;
+      const pt = participants.find(p => p.username === currentUser.username);
+      const tbody = document.querySelector('#attendanceHistoryTable tbody');
+      tbody.innerHTML = '';
+      if (!pt) {
+        document.getElementById('attendancePercent').textContent = '0%';
+        tbody.innerHTML = `<tr><td colspan="3" class="muted">No participant record found</td></tr>`;
+        return;
+      }
+
+      let presentCount = 0;
+      let recordedCount = 0;
+      if (!sessions.length) {
+        document.getElementById('attendancePercent').textContent = '0%';
+        tbody.innerHTML = `<tr><td colspan="3" class="muted">No sessions</td></tr>`;
+        return;
+      }
+
+      sessions.forEach(s => {
+        const rec = attendanceRecords[s.id] && attendanceRecords[s.id][pt.id];
+        let statusText = 'Not marked';
+        let cls = 'att-none';
+        if (rec === 'present') { statusText = 'Present'; cls = 'att-present'; presentCount++; recordedCount++; }
+        else if (rec === 'absent') { statusText = 'Absent'; cls = 'att-absent'; recordedCount++; }
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${escapeHtml(s.title)}</td><td>${formatDateTime(s.time)}</td><td><span class="attendance-status ${cls}">${statusText}</span></td>`;
+        tbody.appendChild(tr);
+      });
+
+      const percent = recordedCount === 0 ? 0 : Math.round((presentCount / recordedCount) * 100);
+      document.getElementById('attendancePercent').textContent = percent + '%';
+    }
+
+    // User schedule
+    function renderUserSchedule(){
+      const tbody = document.querySelector('#userScheduleTable tbody');
+      tbody.innerHTML = '';
+      if (!sessions.length) {
+        tbody.innerHTML = `<tr><td colspan="2" class="muted">No sessions yet</td></tr>`;
+      } else {
+        sessions.forEach(s => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${escapeHtml(s.title)}</td><td>${formatDateTime(s.time)}</td>`;
+          tbody.appendChild(tr);
+        });
+      }
+    }
+
+    // PAPER submission (participant)
+    function submitUserPaper(){
+      const title = document.getElementById('userPaperTitle').value.trim();
+      const file = document.getElementById('userPaperFile').files[0];
+      if (!title || !file) { showToast('Please provide title and file'); return; }
+      document.getElementById('userPaperStatus').innerHTML = 'Paper Status: <span class="success">Pending Review</span>';
+      document.getElementById('userPaperTitle').value = '';
+      document.getElementById('userPaperFile').value = '';
+      showToast('Paper submitted');
+    }
+
+    // small helper: show toast
+    function showToast(msg, ms=1600){
+      const t = document.createElement('div');
+      t.className = 'card note';
+      t.style.position = 'fixed';
+      t.style.right = '22px';
+      t.style.bottom = '22px';
+      t.style.zIndex = 9999;
+      t.style.padding = '12px 16px';
+      t.style.borderRadius = '10px';
+      t.style.background = 'linear-gradient(90deg, rgba(8,16,50,0.92), rgba(72,67,246,0.9))';
+      t.style.color = '#fff';
+      t.style.boxShadow = '0 8px 20px rgba(2,6,23,0.4)';
+      t.style.fontWeight = 700;
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(()=> { t.style.opacity = '0'; t.style.transform = 'translateY(10px)'; }, ms);
+      setTimeout(()=> t.remove(), ms + 300);
+    }
+
+    // escape
+    function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"'`=\/]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','/':'&#x2F;','`':'&#x60;','=':'&#x3D;'}[ch])); }
+
+    // init sample content
+    (function initSample(){
+      const s1 = { id: Date.now()+1, title:'Opening Keynote', time: new Date(Date.now() + 86400000).toISOString() };
+      const s2 = { id: Date.now()+2, title:'AI in Medicine', time: new Date(Date.now() + 2*86400000).toISOString() };
+      sessions = [s1, s2];
+
+      participants = [
+        { id: 101, name: 'Alice Williams', username: 'alice' },
+        { id: 102, name: 'Bob Johnson', username: 'bob' },
+        { id: 103, name: 'Participant User', username: 'user' }
+      ];
+
+      renderSessionsTable();
+      renderParticipantsTable();
+      populateAttendanceSessionSelect();
+      renderUserSchedule();
+      document.getElementById('adminParticipantsCount').textContent = participants.length;
+    })();
+
+    // expose togglePanel used inline and wire change listener
+    (function exposeGlobals(){
+      window.togglePanel = function(panelId){
+        const container = document.querySelector('.container.active');
+        if (!container) return;
+        const panels = container.querySelectorAll('.section-panel');
+        panels.forEach(p => p.classList.remove('active'));
+        const panel = document.getElementById(panelId);
+        if (panel) panel.classList.toggle('active');
+        if (panel && panel.classList.contains('active')) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      // also expose other inline-called functions
+      Object.assign(window, {
+        addSession,
+        submitUserPaper,
+        saveAttendance,
+        clearAttendanceForSession,
+        addParticipant,
+        renderAttendanceForSession,
+        checkLogin,
+        logout
+      });
+    })();
+
+    // ensure admin session selection renders when changed
+    document.getElementById('attendanceSessionSelect').addEventListener('change', renderAttendanceForSession);
+
+  </script>
+</body>
+</html>
